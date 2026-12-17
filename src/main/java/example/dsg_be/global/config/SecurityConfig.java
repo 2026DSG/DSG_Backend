@@ -1,5 +1,6 @@
 package example.dsg_be.global.config;
 
+import example.dsg_be.global.accesslog.AccessLogFilter;
 import example.dsg_be.global.security.jwt.JwtAuthenticationFilter;
 import example.dsg_be.global.security.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
@@ -89,7 +90,8 @@ public class SecurityConfig {
                                 .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider, objectMapper),
-                        UsernamePasswordAuthenticationFilter.class);
+                        UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new AccessLogFilter(), JwtAuthenticationFilter.class);
 
         return http.build();
     }
