@@ -8,22 +8,23 @@ import example.dsg_be.domain.user.presentation.dto.resposnse.TokenWithRoleRespon
 import example.dsg_be.domain.user.repository.UserRepository;
 import example.dsg_be.global.security.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 public class LoginService {
     private final JwtTokenProvider jwtTokenProvider;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public TokenWithRoleResponse execute(AuthRequest authRequest) {
         User user = userRepository.findByUsername(authRequest.getUsername())
                 .orElseThrow(() -> UserNotFoundException.EXCEPTION);
 
-        if(!Objects.equals(user.getPassword(), authRequest.getPassword())) {
+        if (!passwordEncoder.matches(authRequest.getPassword(), user.getPassword())) {
             throw PasswordMisMatchException.EXCEPTION;
         }
 
