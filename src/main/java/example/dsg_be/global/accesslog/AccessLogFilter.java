@@ -89,12 +89,14 @@ public class AccessLogFilter extends OncePerRequestFilter {
         return roles.isEmpty() ? "-" : clean(roles);
     }
 
+    /**
+     * 접속 IP: nginx 가 실제 접속 주소로 덮어써서 넘기는 X-Real-IP 만 사용 (사용자가 위조 불가)
+     * CF-Connecting-IP·X-Forwarded-For 는 사용자가 임의로 넣어 보낼 수 있어 사용하지 않음
+     */
     private String clientIp(HttpServletRequest request) {
-        for (String header : new String[]{"CF-Connecting-IP", "X-Real-IP", "X-Forwarded-For"}) {
-            String value = request.getHeader(header);
-            if (value != null && !value.isBlank()) {
-                return clean(value.split(",")[0].trim());
-            }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return clean(realIp.trim());
         }
         return clean(request.getRemoteAddr());
     }
