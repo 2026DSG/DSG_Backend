@@ -18,6 +18,7 @@ public enum ErrorCode {
     Password_Mis_Match_Exception(400, "비밀번호가 일치하지 않습니다"),
     Refresh_Token_Not_Found_Exception(404, "refreshToken을 찾을 수 없습니다"),
     Refresh_Token_Mis_Match_Exception(403, "refreshToken 값이 저장된 값과 일치하지 않습니다"),
+    Login_Locked_Exception(429, "로그인에 5회 이상 실패하여 10분간 로그인이 제한됩니다"),
 
     //apply
     Invalid_Meal_Type_Exception(400, "유효하지 않은 급식 유형입니다."),
