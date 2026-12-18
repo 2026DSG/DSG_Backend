@@ -18,15 +18,25 @@ public class LoginService {
     private final JwtTokenProvider jwtTokenProvider;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttemptService loginAttemptService;
 
     @Transactional
     public TokenWithRoleResponse execute(AuthRequest authRequest) {
-        User user = userRepository.findByUsername(authRequest.getUsername())
-                .orElseThrow(() -> UserNotFoundException.EXCEPTION);
+        String username = authRequest.getUsername();
+        loginAttemptService.checkLocked(username);
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> {
+                    loginAttemptService.recordFailure(username);
+                    return UserNotFoundException.EXCEPTION;
+                });
 
         if (!passwordEncoder.matches(authRequest.getPassword(), user.getPassword())) {
+            loginAttemptService.recordFailure(username);
             throw PasswordMisMatchException.EXCEPTION;
         }
+
+        loginAttemptService.reset(username);
 
         return jwtTokenProvider.generateBothToken(authRequest.getUsername(), user.getRole());
     }
